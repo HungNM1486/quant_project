@@ -11,7 +11,8 @@ import {
   priceDirection,
 } from "@/lib/format";
 import { betaAndCorrelation, type summarizeRange, trailingReturns } from "../stats";
-import type { Benchmark, DailyBar, Series } from "../types";
+import type { Benchmark, Series } from "../types";
+import { RecentSessions } from "./recent-sessions";
 import { ReturnHistogram } from "./return-histogram";
 import { CHART_COLORS, TimeSeriesChart } from "./time-series-chart";
 
@@ -187,43 +188,5 @@ export function AnalysisPanel({ target, benchmarks, from, rangeLabel, summary }:
         </div>
       </div>
     </section>
-  );
-}
-
-function RecentSessions({ bars }: { bars: DailyBar[] }) {
-  const rows = bars
-    .slice(1)
-    .map((bar, i) => ({ ...bar, change: bar.close / (bar.reference ?? bars[i].close) - 1 }))
-    .reverse();
-
-  return (
-    <div className="sessions">
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">Ngày</th>
-            <th scope="col">Đóng</th>
-            <th scope="col">+/-</th>
-            <th scope="col">KL khớp</th>
-            <th scope="col">GT khớp</th>
-            <th scope="col">Ngoại ròng</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.time}>
-              <th scope="row">{formatDate(row.time)}</th>
-              <td className={priceDirection(row.change)}>{formatPrice(row.close)}</td>
-              <td className={priceDirection(row.change)}>{formatPercent(row.change)}</td>
-              <td>{formatVolume(row.volume)}</td>
-              <td>{formatMoney(row.turnover)}</td>
-              <td className={priceDirection(row.foreign_net_value ?? 0)}>
-                {row.foreign_net_value === null ? "—" : formatSignedMoney(row.foreign_net_value)}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
   );
 }
