@@ -1,26 +1,8 @@
-"""Toàn bộ SQL của dữ liệu thị trường. Bảng `symbols` lưu một dòng cho mỗi mã mỗi phiên."""
+"""Toàn bộ SQL của dữ liệu thị trường. Bảng `symbols` lưu một dòng cho mỗi mã mỗi phiên; schema ở `migrations/`."""
 
 from datetime import date
 
 from sqlalchemy import Connection, text
-
-CREATE_TABLE = text("""
-CREATE TABLE IF NOT EXISTS symbols (
-    symbol_code text NOT NULL,
-    date        date NOT NULL,
-    open        numeric,
-    high        numeric,
-    low         numeric,
-    close       numeric,
-    volume      numeric,
-    value       numeric,
-    adj_ratio   numeric,  -- hệ số điều chỉnh
-    reference   numeric,  -- giá tham chiếu, chưa điều chỉnh
-    PRIMARY KEY (symbol_code, date)
-)""")
-
-# database tạo trước khi có cột này; dòng cũ để NULL cho đến lần đồng bộ sau
-ADD_REFERENCE_COLUMN = text("ALTER TABLE symbols ADD COLUMN IF NOT EXISTS reference numeric")
 
 # Ghi đè khi trùng: hệ số điều chỉnh của ngày cũ thay đổi sau mỗi lần chia cổ tức
 UPSERT_DAILY_BARS = text("""
@@ -59,11 +41,6 @@ WHERE symbol_code = :symbol
 ORDER BY date""")
 
 SYMBOL_EXISTS = text("SELECT EXISTS (SELECT 1 FROM symbols WHERE symbol_code = :symbol)")
-
-
-def create_tables(connection: Connection) -> None:
-    connection.execute(CREATE_TABLE)
-    connection.execute(ADD_REFERENCE_COLUMN)
 
 
 def upsert_daily_bars(connection: Connection, rows: list[dict]) -> None:

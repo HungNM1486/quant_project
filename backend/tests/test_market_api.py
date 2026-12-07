@@ -1,4 +1,4 @@
-"""Chạy trên bảng tạm trong PostgreSQL: không đọc, không ghi dữ liệu thật."""
+"""Chạy trên bảng tạm trong PostgreSQL: không đọc, không ghi dữ liệu thật. Cần `alembic upgrade head` trước."""
 
 from unittest.mock import Mock
 
@@ -32,8 +32,7 @@ def bar(day, close, adj_ratio, reference=None):
 def client():
     with get_engine().connect() as connection:
         # Bảng tạm che bảng thật trong phiên này. Commit ngay để rollback không làm lộ bảng thật.
-        ddl = repository.CREATE_TABLE.text.replace("CREATE TABLE IF NOT EXISTS", "CREATE TEMP TABLE")
-        connection.execute(text(ddl))
+        connection.execute(text("CREATE TEMP TABLE symbols (LIKE public.symbols INCLUDING ALL)"))
         connection.commit()
         try:
             repository.upsert_daily_bars(connection, [bar("2026-01-01", 20, 2), bar("2026-01-02", 11, 1)])

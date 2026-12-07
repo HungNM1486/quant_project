@@ -17,6 +17,7 @@ Cần PostgreSQL, uv và Node.js 24. Cấu hình `DATABASE_URL` và `FIREANT_TOK
 # terminal 1
 cd backend
 uv sync
+uv run alembic upgrade head
 uv run uvicorn app.main:app --reload
 
 # terminal 2
