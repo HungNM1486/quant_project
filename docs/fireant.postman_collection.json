@@ -1,0 +1,530 @@
+{
+  "info": {
+    "name": "Fireant",
+    "description": "Điền biến FIREANT_TOKEN (không kèm chữ Bearer) trước khi gọi. Xem docs/fireant-api.md. Đường dẫn được dò bằng cách gọi thử, không phải tài liệu chính thức.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{FIREANT_TOKEN}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://restv2.fireant.vn"
+    },
+    {
+      "key": "FIREANT_TOKEN",
+      "value": ""
+    },
+    {
+      "key": "symbol",
+      "value": "HPG"
+    },
+    {
+      "key": "startDate",
+      "value": "2026-01-01"
+    },
+    {
+      "key": "endDate",
+      "value": "2026-12-31"
+    }
+  ],
+  "item": [
+    {
+      "name": "Giá",
+      "item": [
+        {
+          "name": "Dữ liệu từng phiên",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/symbols/{{symbol}}/historical-quotes?startDate={{startDate}}&endDate={{endDate}}&offset=0&limit=100",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "symbols",
+                "{{symbol}}",
+                "historical-quotes"
+              ],
+              "query": [
+                {
+                  "key": "startDate",
+                  "value": "{{startDate}}"
+                },
+                {
+                  "key": "endDate",
+                  "value": "{{endDate}}"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                },
+                {
+                  "key": "limit",
+                  "value": "100"
+                }
+              ]
+            },
+            "description": "Giá cổ phiếu tính bằng nghìn đồng. priceBasic là giá tham chiếu, trước 2021 không đáng tin."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Thông tin mã",
+      "item": [
+        {
+          "name": "Thông tin cơ bản",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/symbols/{{symbol}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "symbols",
+                "{{symbol}}"
+              ]
+            },
+            "description": "exchange: HSX, HNX, UPCOM; chỉ số để trống."
+          }
+        },
+        {
+          "name": "Hồ sơ công ty",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/symbols/{{symbol}}/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "symbols",
+                "{{symbol}}",
+                "profile"
+              ]
+            },
+            "description": "Giá tính bằng đồng."
+          }
+        },
+        {
+          "name": "Chỉ số cơ bản",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/symbols/{{symbol}}/fundamental",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "symbols",
+                "{{symbol}}",
+                "fundamental"
+              ]
+            },
+            "description": "Vốn hoá, P/E, EPS, beta, cổ tức. Giá tính bằng đồng."
+          }
+        },
+        {
+          "name": "Chỉ số tài chính so với ngành",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/symbols/{{symbol}}/financial-indicators",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "symbols",
+                "{{symbol}}",
+                "financial-indicators"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Tìm mã",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/symbols/search?keywords=HP&offset=0&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "symbols",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "keywords",
+                  "value": "HP"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Toàn bộ mã",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/instruments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "instruments"
+              ]
+            },
+            "description": "Khoảng 3.800 mã, gồm cả chứng quyền."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cổ đông và công ty",
+      "item": [
+        {
+          "name": "Cổ đông lớn",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/symbols/{{symbol}}/holders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "symbols",
+                "{{symbol}}",
+                "holders"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ban lãnh đạo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/symbols/{{symbol}}/officers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "symbols",
+                "{{symbol}}",
+                "officers"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Công ty con",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/symbols/{{symbol}}/subsidiaries",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "symbols",
+                "{{symbol}}",
+                "subsidiaries"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Giao dịch nội bộ",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/symbols/{{symbol}}/holder-transactions?limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "symbols",
+                "{{symbol}}",
+                "holder-transactions"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tài chính",
+      "item": [
+        {
+          "name": "Số liệu theo năm",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/symbols/{{symbol}}/financial-data?type=Y&count=5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "symbols",
+                "{{symbol}}",
+                "financial-data"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "Y"
+                },
+                {
+                  "key": "count",
+                  "value": "5"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Báo cáo tài chính chi tiết",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/symbols/{{symbol}}/full-financial-reports?type=1&year=2025&quarter=4&limit=4",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "symbols",
+                "{{symbol}}",
+                "full-financial-reports"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "1"
+                },
+                {
+                  "key": "year",
+                  "value": "2025"
+                },
+                {
+                  "key": "quarter",
+                  "value": "4"
+                },
+                {
+                  "key": "limit",
+                  "value": "4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Cổ tức theo năm",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/symbols/{{symbol}}/dividends",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "symbols",
+                "{{symbol}}",
+                "dividends"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sự kiện và tin tức",
+      "item": [
+        {
+          "name": "Sự kiện điều chỉnh giá toàn thị trường",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/events/search?orderBy=1&startDate={{startDate}}&endDate={{endDate}}&offset=0&limit=100",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "events",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "orderBy",
+                  "value": "1"
+                },
+                {
+                  "key": "startDate",
+                  "value": "{{startDate}}"
+                },
+                {
+                  "key": "endDate",
+                  "value": "{{endDate}}"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                },
+                {
+                  "key": "limit",
+                  "value": "100"
+                }
+              ]
+            },
+            "description": "type: 1 cổ tức tiền, 2 cổ tức cổ phiếu, 3 phát hành thêm (thêm tham số type để lọc). recordDate là ngày giá được điều chỉnh."
+          }
+        },
+        {
+          "name": "Sự kiện của một mã",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/events/search?symbol={{symbol}}&orderBy=1&startDate={{startDate}}&endDate={{endDate}}&offset=0&limit=100",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "events",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "symbol",
+                  "value": "{{symbol}}"
+                },
+                {
+                  "key": "orderBy",
+                  "value": "1"
+                },
+                {
+                  "key": "startDate",
+                  "value": "{{startDate}}"
+                },
+                {
+                  "key": "endDate",
+                  "value": "{{endDate}}"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                },
+                {
+                  "key": "limit",
+                  "value": "100"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Mốc trên biểu đồ",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/symbols/{{symbol}}/timescale-marks?startDate={{startDate}}&endDate={{endDate}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "symbols",
+                "{{symbol}}",
+                "timescale-marks"
+              ],
+              "query": [
+                {
+                  "key": "startDate",
+                  "value": "{{startDate}}"
+                },
+                {
+                  "key": "endDate",
+                  "value": "{{endDate}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Tin tức",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/posts?symbol={{symbol}}&type=1&offset=0&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts"
+              ],
+              "query": [
+                {
+                  "key": "symbol",
+                  "value": "{{symbol}}"
+                },
+                {
+                  "key": "type",
+                  "value": "1"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
