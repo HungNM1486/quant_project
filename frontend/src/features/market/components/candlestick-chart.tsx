@@ -56,6 +56,7 @@ const DEFAULT_SETTINGS: Settings = {
 };
 const STORAGE_KEY = "candlestick-settings";
 const CANDLE_PANE = "candle_pane";
+const SMALL_CHART = `${NARROW_SCREEN}, (max-height: 800px)`;
 
 function loadSettings(): Settings {
   try {
@@ -135,7 +136,7 @@ export function CandlestickChart({ symbol, bars, from, heading, actions, footer 
       timezone: "Asia/Ho_Chi_Minh",
       styles: "dark",
       thousandsSeparator: { format: toVietnameseNumber },
-      layout: { barSpaceLimit: { min: 0.1, max: 50 }, pane: { height: 64 } },
+      layout: { barSpaceLimit: { min: 0.1, max: 50 }, pane: { height: window.innerHeight <= 800 ? 40 : 64 } },
       formatter: {
         formatDate: ({ dateTimeFormat, timestamp, template, type }) => {
           // trục ngang theo thứ tự ngày/tháng như phần còn lại của trang
@@ -160,7 +161,8 @@ export function CandlestickChart({ symbol, bars, from, heading, actions, footer 
           noChangeBorderColor: flat,
           noChangeWickColor: flat,
         },
-        priceMark: { last: colors },
+        // bỏ nhãn đỉnh vì nó đè lên dòng số liệu; giá cao nhất đã có ở bảng phân tích
+        priceMark: { last: colors, high: { show: false } },
       },
       indicator: { ohlc: colors },
       grid: { horizontal: { color: grid }, vertical: { color: grid } },
@@ -168,8 +170,8 @@ export function CandlestickChart({ symbol, bars, from, heading, actions, footer 
       yAxis: axis,
       separator: { color: line },
     });
-    // màn hình hẹp: dòng số liệu đè lên nến, chỉ hiện khi chạm
-    if (window.matchMedia(NARROW_SCREEN).matches) {
+    // màn hình hẹp hoặc thấp: dòng số liệu đè lên nến, chỉ hiện khi rê hoặc chạm
+    if (window.matchMedia(SMALL_CHART).matches) {
       chart.setStyles({
         candle: { tooltip: { showRule: "follow_cross" } },
         indicator: { tooltip: { showRule: "follow_cross" } },
@@ -245,8 +247,8 @@ export function CandlestickChart({ symbol, bars, from, heading, actions, footer 
   }, [candleType]);
 
   useEffect(() => {
-    // máy tính: chừa khoảng trên cho dòng số liệu để không đè lên nến (màn hẹp đã ẩn dòng này)
-    const top = window.matchMedia(NARROW_SCREEN).matches ? 0.15 : 0.55;
+    // màn hình rộng và cao: chừa khoảng trên cho dòng số liệu để không đè lên nến
+    const top = window.matchMedia(SMALL_CHART).matches ? 0.15 : 0.5;
     chartRef.current!.overrideYAxis({ paneId: CANDLE_PANE, name: axisType, gap: { top, bottom: 0.08 } });
   }, [axisType]);
 

@@ -45,9 +45,11 @@
 .tv-rail {
   display: flex;
   flex-direction: column;
+  flex-wrap: wrap; /* khung thấp thì công cụ xếp thành hai cột thay vì tràn ra ngoài */
+  align-content: flex-start;
   align-items: center;
   gap: 1px;
-  width: 42px;
+  min-width: 42px;
   min-height: 0;
   padding: 2px 0;
   border-right: 1px solid var(--line);
