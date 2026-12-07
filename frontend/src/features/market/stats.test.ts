@@ -21,6 +21,11 @@ const bars = (closes: number[], first = 1): DailyBar[] =>
     volume: 1,
     turnover: close,
     reference: null,
+    average_price: null,
+    foreign_net_value: null,
+    foreign_room: null,
+    proprietary_net_value: null,
+    negotiated_value: null,
   }));
 
 test("các phép tính cơ bản", () => {
@@ -65,4 +70,29 @@ test("beta, tương quan và lợi suất theo mốc", () => {
   assert.ok(Math.abs(result.beta - 2) < 1e-9 && Math.abs(result.correlation - 1) < 1e-9);
   assert.equal(returnSince(bars([10, 12, 15]), "2026-01-02"), 0.25);
   assert.equal(returnSince(bars([10, 12]), "2025-12-31"), null);
+});
+
+test("phiên đứng giá, dòng tiền và tỷ lệ phiên không khớp lệnh", () => {
+  assert.deepEqual(
+    histogram([-0.005, 0, 0, 0.005]).map((c) => [c.from, c.flat, c.count]),
+    [
+      [-1, false, 1],
+      [0, true, 2],
+      [0, false, 1],
+    ],
+  );
+  assert.deepEqual(histogram([0]), [{ from: 0, flat: true, count: 1 }]);
+  const [first, second] = bars([10, 11]);
+  const summary = summarizeRange(
+    {
+      name: "AAA",
+      bars: [
+        { ...first, volume: 0 },
+        { ...second, foreign_net_value: -5, proprietary_net_value: 3 },
+      ],
+    },
+    [],
+    "0000-00-00",
+  );
+  assert.deepEqual([summary.foreignNet, summary.proprietaryNet, summary.idleShare], [-5, 3, 0.5]);
 });

@@ -1,4 +1,4 @@
-import type { DailyBar, Point, Series } from "./types";
+import type { Benchmark, Close, Point, Series } from "./types";
 
 export const RANGES = [
   { key: "3m", label: "3 tháng", months: 3 },
@@ -19,11 +19,11 @@ export function getRangeStart(lastDate: string, months: number) {
   return date.toISOString().slice(0, 10);
 }
 
-export function dailyReturns(bars: DailyBar[]): Point[] {
+export function dailyReturns(bars: Close[]): Point[] {
   return bars.slice(1).map((bar, i) => ({ time: bar.time, value: bar.close / bars[i].close - 1 }));
 }
 
-export function drawdown(bars: DailyBar[]): Point[] {
+export function drawdown(bars: Close[]): Point[] {
   let peak = 0;
   return bars.map((bar) => {
     peak = Math.max(peak, bar.close);
@@ -32,7 +32,7 @@ export function drawdown(bars: DailyBar[]): Point[] {
 }
 
 /** Quy mọi chuỗi về 100 tại phiên đầu tiên mà tất cả cùng có dữ liệu. */
-export function rebase(series: DailyBar[][]): Point[][] {
+export function rebase(series: Close[][]): Point[][] {
   const closes = series.map((bars) => new Map(bars.map((bar) => [bar.time, bar.close])));
   const times = series[0].map((bar) => bar.time).filter((time) => closes.every((c) => c.has(time)));
   return closes.map((c) => times.map((time) => ({ time, value: (c.get(time)! / c.get(times[0])!) * 100 })));
@@ -44,21 +44,27 @@ export function standardDeviation(values: number[]) {
   return Math.sqrt(values.reduce((a, b) => a + (b - mean) ** 2, 0) / (values.length - 1));
 }
 
-/** Các cột rộng 1%, dồn phần vượt quá ±10% vào cột ngoài cùng. */
+/** Các cột rộng 1%, dồn phần vượt quá ±10% vào cột ngoài cùng. Phiên đứng giá là một cột riêng. */
 export function histogram(values: number[]) {
-  const buckets = values.map((v) => Math.max(-10, Math.min(9, Math.floor(v * 100))));
-  const min = Math.min(...buckets);
-  const max = Math.max(...buckets);
-  return Array.from({ length: max - min + 1 }, (_, i) => ({
-    from: min + i,
-    count: buckets.filter((b) => b === min + i).length,
-  }));
+  const moved = values.filter((v) => Math.abs(v) > 0.00005);
+  const buckets = moved.map((v) => Math.max(-10, Math.min(9, Math.floor(v * 100))));
+  const columns = (start: number, end: number) =>
+    Array.from({ length: end - start }, (_, i) => ({
+      from: start + i,
+      flat: false,
+      count: buckets.filter((b) => b === start + i).length,
+    }));
+  return [
+    ...columns(Math.min(0, ...buckets), 0),
+    { from: 0, flat: true, count: values.length - moved.length },
+    ...columns(0, Math.max(-1, ...buckets) + 1),
+  ];
 }
 
 /** Mọi số liệu của một mã trong khoảng bắt đầu từ `from`. */
-export function summarizeRange(target: Series, benchmarks: Series[], from: string) {
+export function summarizeRange(target: Series, benchmarks: Benchmark[], from: string) {
   const inRange = target.bars.filter((bar) => bar.time >= from);
-  const all = [target, ...benchmarks];
+  const all: Benchmark[] = [target, ...benchmarks];
   const rebased = rebase(all.map((s) => s.bars.filter((bar) => bar.time >= from)));
   const fall = drawdown(inRange);
   const returns = dailyReturns(target.bars)
@@ -67,11 +73,22 @@ export function summarizeRange(target: Series, benchmarks: Series[], from: strin
   // so riêng với VNINDEX để không bị VN30 (có từ 2012) cắt ngắn kỳ so sánh
   const market = benchmarks.find((b) => b.name === "VNINDEX");
   const pair = market && rebase([inRange, market.bars]);
+  let bought = 0;
+  const foreignFlow = inRange.map((bar) => {
+    bought += bar.foreign_net_value ?? 0;
+    return { time: bar.time, value: bought };
+  });
+  const proprietary = inRange.flatMap((bar) => bar.proprietary_net_value ?? []);
 
   return {
     compared: all.map((s, i) => ({ name: s.name, data: rebased[i] })),
     drawdown: fall,
     returns,
+    foreignFlow,
+    foreignNet: bought,
+    proprietaryNet: proprietary.length ? proprietary.reduce((a, b) => a + b, 0) : null,
+    /** tỷ lệ phiên không khớp lệnh */
+    idleShare: inRange.filter((bar) => bar.volume === 0).length / inRange.length,
     totalReturn: inRange.at(-1)!.close / inRange[0].close - 1,
     maxDrawdown: Math.min(...fall.map((p) => p.value)),
     volatility: standardDeviation(returns) * Math.sqrt(TRADING_DAYS_PER_YEAR),
@@ -80,12 +97,12 @@ export function summarizeRange(target: Series, benchmarks: Series[], from: strin
 }
 
 /** Lợi suất từ phiên cuối cùng không muộn hơn `since` đến nay. null nếu chưa có dữ liệu xa đến vậy. */
-export function returnSince(bars: DailyBar[], since: string) {
+export function returnSince(bars: Close[], since: string) {
   const base = bars.findLast((bar) => bar.time <= since);
   return base ? bars.at(-1)!.close / base.close - 1 : null;
 }
 
-export function trailingReturns(bars: DailyBar[]) {
+export function trailingReturns(bars: Close[]) {
   const last = bars.at(-1)!.time;
   const weekAgo = new Date(Date.parse(`${last}T00:00:00Z`) - 7 * 86_400_000).toISOString().slice(0, 10);
   return [
@@ -99,7 +116,7 @@ export function trailingReturns(bars: DailyBar[]) {
 }
 
 /** Beta và tương quan của lợi suất ngày so với thị trường, chỉ tính các ngày cả hai cùng có. */
-export function betaAndCorrelation(bars: DailyBar[], market: DailyBar[], from: string) {
+export function betaAndCorrelation(bars: Close[], market: Close[], from: string) {
   const marketReturns = new Map(dailyReturns(market).map((p) => [p.time, p.value]));
   const pairs = dailyReturns(bars)
     .filter((p) => p.time >= from && marketReturns.has(p.time))

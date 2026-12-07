@@ -109,3 +109,18 @@ def test_sync_errors(client, monkeypatch):
     app.dependency_overrides[get_settings] = lambda: Settings(database_url="unused", fireant_token="")
     assert client.post("/api/v1/symbols/AAA/bars/sync").status_code == 503
     fetch.assert_not_called()
+
+
+def test_flows_liquidity_and_zero_price_sessions(client, monkeypatch):
+    flows = {"foreign_buy_value": 30, "foreign_sell_value": 50, "proprietary_total_net_value": 7, "average_price": 12}
+    fake_fireant(monkeypatch, return_value=[bar("2025-12-31", 0, 1), bar("2026-01-05", 12, 1) | flows])
+    client.post("/api/v1/symbols/AAA/bars/sync")
+
+    bars = client.get("/api/v1/symbols/AAA/bars").json()
+    assert [b["time"] for b in bars] == ["2026-01-01", "2026-01-02", "2026-01-05"]  # bỏ phiên giá 0
+    last = bars[-1]
+    assert (last["foreign_net_value"], last["proprietary_net_value"], last["average_price"]) == (-20, 7, 12)
+    assert bars[0]["foreign_net_value"] is None
+
+    [quote] = client.get("/api/v1/quotes").json()
+    assert quote["turnover"] == 20 and quote["average_turnover"] == 20

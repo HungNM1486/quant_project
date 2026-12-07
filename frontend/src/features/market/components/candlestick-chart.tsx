@@ -13,12 +13,14 @@ import {
   utils,
 } from "klinecharts";
 import { type CSSProperties, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { formatVolume } from "@/lib/format";
 import { AXIS_TYPES, CANDLE_TYPES, PRICE_INDICATORS, TEXT_OVERLAYS } from "../chart-tools";
 import { type DailyBar, INDEX_SYMBOLS } from "../types";
 import { ChartIcon } from "./chart-icons";
 import { DrawingRail } from "./drawing-rail";
 import { IndicatorDialog } from "./indicator-dialog";
 import { CHART_COLORS } from "./time-series-chart";
+import { NARROW_SCREEN } from "./workspace-shell";
 import "./candlestick-chart.css";
 
 registerLocale("vi-VN", {
@@ -27,7 +29,7 @@ registerLocale("vi-VN", {
   high: "Cao: ",
   low: "Thấp: ",
   close: "Đóng: ",
-  volume: "KL: ",
+  volume: "KL khớp: ",
   change: "Thay đổi: ",
   turnover: "Giá trị: ",
   second: "giây",
@@ -135,8 +137,13 @@ export function CandlestickChart({ symbol, bars, from, heading, actions, footer 
       thousandsSeparator: { format: toVietnameseNumber },
       layout: { barSpaceLimit: { min: 0.1, max: 50 }, pane: { height: 64 } },
       formatter: {
-        formatDate: ({ dateTimeFormat, timestamp, template, type }) =>
-          utils.formatDate(dateTimeFormat, timestamp, type === "xAxis" ? template : "DD/MM/YYYY"),
+        formatDate: ({ dateTimeFormat, timestamp, template, type }) => {
+          // trục ngang theo thứ tự ngày/tháng như phần còn lại của trang
+          const axisTemplate = template.replace("YYYY-MM", "MM/YYYY").replace("MM-DD", "DD/MM");
+          return utils.formatDate(dateTimeFormat, timestamp, type === "xAxis" ? axisTemplate : "DD/MM/YYYY");
+        },
+        // "Tr", "T" như bảng giá thay cho "M", "B"
+        formatBigNumber: (value) => (Number.isFinite(Number(value)) ? formatVolume(Number(value)) : String(value)),
       },
     })!;
     const { up, down, flat, grid, line, text } = CHART_COLORS;
@@ -161,6 +168,13 @@ export function CandlestickChart({ symbol, bars, from, heading, actions, footer 
       yAxis: axis,
       separator: { color: line },
     });
+    // màn hình hẹp: dòng số liệu đè lên nến, chỉ hiện khi chạm
+    if (window.matchMedia(NARROW_SCREEN).matches) {
+      chart.setStyles({
+        candle: { tooltip: { showRule: "follow_cross" } },
+        indicator: { tooltip: { showRule: "follow_cross" } },
+      });
+    }
     chart.setStyles(fontStyles(chart.getStyles(), getComputedStyle(document.body).fontFamily));
     chart.setSymbol({ ticker: symbol, pricePrecision: 2, volumePrecision: 0 });
     chart.setPeriod({ type: "day", span: 1 });
@@ -231,7 +245,9 @@ export function CandlestickChart({ symbol, bars, from, heading, actions, footer 
   }, [candleType]);
 
   useEffect(() => {
-    chartRef.current!.overrideYAxis({ paneId: CANDLE_PANE, name: axisType });
+    // máy tính: chừa khoảng trên cho dòng số liệu để không đè lên nến (màn hẹp đã ẩn dòng này)
+    const top = window.matchMedia(NARROW_SCREEN).matches ? 0.15 : 0.55;
+    chartRef.current!.overrideYAxis({ paneId: CANDLE_PANE, name: axisType, gap: { top, bottom: 0.08 } });
   }, [axisType]);
 
   const draw = (name: string) => {

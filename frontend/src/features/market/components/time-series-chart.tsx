@@ -51,7 +51,15 @@ export function TimeSeriesChart({ label, lines, area, format = formatPrice }: Pr
       },
       grid: { vertLines: { visible: false }, horzLines: { color: CHART_COLORS.grid } },
       rightPriceScale: { borderVisible: false },
-      timeScale: { borderVisible: false, minBarSpacing: 0.05 },
+      timeScale: {
+        borderVisible: false,
+        minBarSpacing: 0.05,
+        // 0 là mốc năm, 1 là mốc tháng, còn lại là ngày
+        tickMarkFormatter: (time: unknown, type: number) => {
+          const [year, month, day] = String(time).split("-");
+          return type === 0 ? year : type === 1 ? `${month}/${year}` : `${day}/${month}`;
+        },
+      },
       localization: { locale: "vi-VN", dateFormat: "dd/MM/yyyy" },
     });
     const named: [ISeriesApi<SeriesType>, string, string, (v: number) => string][] = [];

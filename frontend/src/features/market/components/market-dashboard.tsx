@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useMemo } from "react";
 import { formatDate, formatPercent, formatPrice, formatSigned, priceDirection } from "@/lib/format";
 import { getRangeStart, RANGES, summarizeRange } from "../stats";
-import type { Quote, Series } from "../types";
+import type { Benchmark, Quote, Series } from "../types";
 import { AnalysisPanel } from "./analysis-panel";
 import { SyncButton } from "./sync-button";
 import { WatchlistToggle } from "./workspace-shell";
@@ -15,7 +15,7 @@ const CandlestickChart = dynamic(() => import("./candlestick-chart").then((m) =>
   loading: () => <p className="center">Đang nạp biểu đồ…</p>,
 });
 
-type Props = { quote: Quote; target: Series; benchmarks: Series[] };
+type Props = { quote: Quote; target: Series; benchmarks: Benchmark[] };
 
 export function MarketDashboard({ quote, target, benchmarks }: Props) {
   const params = useSearchParams();
