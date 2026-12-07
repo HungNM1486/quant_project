@@ -27,7 +27,8 @@ export function RecentSessions({ bars }: { bars: DailyBar[] }) {
   const shown = rows[active];
 
   const point = (event: PointerEvent<HTMLDivElement>) => {
-    const { left, width } = event.currentTarget.getBoundingClientRect();
+    // đo theo vùng vẽ, không tính cột nhãn bên trái; ra ngoài mép thì giữ phiên đầu hoặc cuối
+    const { left, width } = event.currentTarget.querySelector(".columns-plot")!.getBoundingClientRect();
     setHover(Math.max(0, Math.floor(((event.clientX - left) / width) * rows.length)));
   };
 
