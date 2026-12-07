@@ -1,18 +1,20 @@
 :root {
   color-scheme: dark;
-  --bg: #131c2a;
-  --board: #0e1521;
-  --raised: #1b2638;
-  --hover: #172133;
-  --selected: #1d2b44;
-  --line: #263347;
-  --text: #e5ecf5;
-  --muted: #8d9db3;
-  --accent: #3987e5;
+  /* --board là nền trang, --bg là mặt các thẻ nổi trên đó */
+  --board: #08090d;
+  --bg: #11141b;
+  --raised: #1a1e28;
+  --hover: #181c26;
+  --selected: #232a3b;
+  --line: #222734;
+  --text: #eceef3;
+  --muted: #8b93a5;
+  --accent: #4c82fb;
+  --radius: 10px;
   /* quy ước bảng giá Việt Nam */
-  --up: #22b573;
-  --down: #ef5361;
-  --flat: #e8bd45;
+  --up: #2ebd85;
+  --down: #f6465d;
+  --flat: #f0b90b;
 }
 * {
   box-sizing: border-box;
@@ -24,12 +26,19 @@ body {
   line-height: 1.45;
   font-variant-numeric: tabular-nums;
   color: var(--text);
-  background: var(--bg);
+  background: var(--board);
+  -webkit-font-smoothing: antialiased;
+  scrollbar-width: thin;
+  scrollbar-color: var(--selected) transparent;
 }
 h1 {
   font-size: 22px;
   font-weight: 600;
   line-height: 1.25;
+}
+/* scrollbar-color được thừa hưởng, scrollbar-width thì không */
+* {
+  scrollbar-width: thin;
 }
 h2 {
   font-size: 14px;
@@ -126,4 +135,12 @@ figcaption {
   border: 1px solid var(--line);
   border-radius: 6px;
   cursor: pointer;
+}
+
+/* nhãn % thay đổi: nền nhạt cùng màu chữ */
+.chip {
+  padding: 1px 6px;
+  font-weight: 500;
+  background: color-mix(in srgb, currentColor 13%, transparent);
+  border-radius: 5px;
 }

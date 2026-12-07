@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { drawdown, getRangeStart, histogram, rebase, summarizeRange } from "./stats.ts";
+import {
+  betaAndCorrelation,
+  drawdown,
+  getRangeStart,
+  histogram,
+  rebase,
+  returnSince,
+  summarizeRange,
+} from "./stats.ts";
 import type { DailyBar } from "./types.ts";
 
 const bars = (closes: number[], first = 1): DailyBar[] =>
@@ -12,6 +20,7 @@ const bars = (closes: number[], first = 1): DailyBar[] =>
     close,
     volume: 1,
     turnover: close,
+    reference: null,
   }));
 
 test("các phép tính cơ bản", () => {
@@ -47,4 +56,13 @@ test("so với VNINDEX không bị VN30 cắt ngắn", () => {
   );
   assert.equal(summary.totalReturn, 2);
   assert.equal(summary.versusMarket, 2);
+});
+
+test("beta, tương quan và lợi suất theo mốc", () => {
+  const market = bars([100, 110, 99, 108.9]); // +10%, -10%, +10%
+  const stock = bars([100, 120, 96, 115.2]); // đúng gấp đôi
+  const result = betaAndCorrelation(stock, market, "0000-00-00")!;
+  assert.ok(Math.abs(result.beta - 2) < 1e-9 && Math.abs(result.correlation - 1) < 1e-9);
+  assert.equal(returnSince(bars([10, 12, 15]), "2026-01-02"), 0.25);
+  assert.equal(returnSince(bars([10, 12]), "2025-12-31"), null);
 });

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { formatPercent, formatPrice, priceDirection } from "@/lib/format";
+import { formatPercent, formatPrice, formatVolume, priceDirection } from "@/lib/format";
 import { INDEX_SYMBOLS, type Quote } from "../types";
 import { SyncButton } from "./sync-button";
 
@@ -28,7 +28,8 @@ export function Watchlist({ quotes, onNavigate }: { quotes: Quote[]; onNavigate:
               <Link href={href(q.symbol)} onClick={onNavigate} aria-current={q.symbol === current ? "page" : undefined}>
                 <b>{q.symbol}</b>
                 <span className={priceDirection(q.change_ratio)}>{formatPrice(q.close)}</span>
-                <span className={priceDirection(q.change_ratio)}>{formatPercent(q.change_ratio)}</span>
+                <span className={`chip ${priceDirection(q.change_ratio)}`}>{formatPercent(q.change_ratio)}</span>
+                <span className="volume">{formatVolume(q.volume)}</span>
               </Link>
             </li>
           ))}
@@ -57,7 +58,8 @@ export function Watchlist({ quotes, onNavigate }: { quotes: Quote[]; onNavigate:
         <div className="columns" aria-hidden="true">
           <span>Mã</span>
           <span>Giá</span>
-          <span>Thay đổi</span>
+          <span>+/-</span>
+          <span>KL</span>
         </div>
       </div>
       <div className="watchlist-body">
@@ -71,6 +73,12 @@ export function Watchlist({ quotes, onNavigate }: { quotes: Quote[]; onNavigate:
         )}
         {matches.length === 0 && <p className="note">Chưa có mã nào khớp.</p>}
       </div>
+      <p className="credit">
+        Biểu đồ đường:{" "}
+        <a className="credit-link" href="https://www.tradingview.com/" target="_blank" rel="noreferrer">
+          TradingView Lightweight Charts
+        </a>
+      </p>
     </nav>
   );
 }

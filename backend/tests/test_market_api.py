@@ -13,7 +13,7 @@ from app.main import app
 from app.repositories import market as repository
 
 
-def bar(day, close, adj_ratio):
+def bar(day, close, adj_ratio, reference=None):
     return {
         "symbol_code": "AAA",
         "date": day,
@@ -24,6 +24,7 @@ def bar(day, close, adj_ratio):
         "volume": 10,
         "value": 20,
         "adj_ratio": adj_ratio,
+        "reference": reference,
     }
 
 
@@ -49,8 +50,17 @@ def client():
 
 def test_quotes_use_adjusted_prices(client):
     [quote] = client.get("/api/v1/quotes").json()
-    assert quote["symbol"] == "AAA" and quote["close"] == 11
+    assert quote["symbol"] == "AAA" and quote["close"] == 11 and quote["volume"] == 10
     assert quote["change_ratio"] == pytest.approx(0.1)  # chia tách 2:1 không bị tính là lỗ
+
+
+def test_reference_price_wins_over_previous_close(client, monkeypatch):
+    fake_fireant(monkeypatch, return_value=[bar("2026-01-05", 12, 1, reference=10)])
+    client.post("/api/v1/symbols/AAA/bars/sync")
+
+    [quote] = client.get("/api/v1/quotes").json()
+    assert quote["change"] == 2 and quote["change_ratio"] == pytest.approx(0.2)
+    assert [b["reference"] for b in client.get("/api/v1/symbols/AAA/bars").json()] == [None, None, 10]
 
 
 def test_daily_bars_are_adjusted_and_filtered(client):

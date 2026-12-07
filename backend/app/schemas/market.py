@@ -6,6 +6,7 @@ from pydantic import BaseModel
 class Quote(BaseModel):
     symbol: str
     close: float
+    volume: float
     change: float | None  # None khi mã mới có một phiên
     change_ratio: float | None
 
@@ -18,6 +19,7 @@ class DailyBar(BaseModel):
     close: float
     volume: float
     turnover: float
+    reference: float | None  # None khi dòng chưa được đồng bộ lại
 
 
 class SyncResult(BaseModel):

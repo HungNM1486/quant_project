@@ -14,6 +14,7 @@ def quote(day):
         "totalVolume": 10,
         "totalValue": 20,
         "adjRatio": 1,
+        "priceBasic": 1.5,
     }
 
 
@@ -26,4 +27,5 @@ def test_fetch_daily_bars_reads_all_pages():
 
     assert [row["date"] for row in rows] == ["2026-01-03", "2026-01-02", "2026-01-01"]
     assert rows[0]["symbol_code"] == "HPG" and rows[0]["high"] == 3 and rows[0]["adj_ratio"] == 1
+    assert rows[0]["reference"] == 1.5
     assert [call.kwargs["params"]["offset"] for call in session.get.call_args_list] == [0, 2, 3]

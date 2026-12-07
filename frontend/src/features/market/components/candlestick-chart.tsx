@@ -70,11 +70,11 @@ const toVietnameseNumber = (value: string | number) => {
   return decimals === undefined ? grouped : `${grouped},${decimals}`;
 };
 
-/** klinecharts đặt font riêng ở từng loại chữ, nên phải ghi đè mọi khoá `family` */
+/** klinecharts đặt font riêng ở từng loại chữ, nên phải ghi đè mọi khoá `family` và `textFamily` */
 function fontStyles(styles: object, family: string): Record<string, unknown> {
   return Object.fromEntries(
     Object.entries(styles).flatMap(([key, value]): [string, unknown][] => {
-      if (key === "family") return [[key, family]];
+      if (/family$/i.test(key)) return [[key, family]];
       if (!value || typeof value !== "object" || Array.isArray(value)) return [];
       const nested = fontStyles(value, family);
       return Object.keys(nested).length ? [[key, nested]] : [];
@@ -133,13 +133,15 @@ export function CandlestickChart({ symbol, bars, from, heading, actions, footer 
       timezone: "Asia/Ho_Chi_Minh",
       styles: "dark",
       thousandsSeparator: { format: toVietnameseNumber },
-      layout: { barSpaceLimit: { min: 0.1, max: 50 } },
+      layout: { barSpaceLimit: { min: 0.1, max: 50 }, pane: { height: 64 } },
       formatter: {
         formatDate: ({ dateTimeFormat, timestamp, template, type }) =>
           utils.formatDate(dateTimeFormat, timestamp, type === "xAxis" ? template : "DD/MM/YYYY"),
       },
     })!;
-    const colors = { upColor: CHART_COLORS.up, downColor: CHART_COLORS.down };
+    const { up, down, flat, grid, line, text } = CHART_COLORS;
+    const colors = { upColor: up, downColor: down, noChangeColor: flat };
+    const axis = { axisLine: { color: line }, tickLine: { color: line }, tickText: { color: text } };
     chart.setStyles({
       candle: {
         bar: {
@@ -148,9 +150,16 @@ export function CandlestickChart({ symbol, bars, from, heading, actions, footer 
           downBorderColor: colors.downColor,
           upWickColor: colors.upColor,
           downWickColor: colors.downColor,
+          noChangeBorderColor: flat,
+          noChangeWickColor: flat,
         },
+        priceMark: { last: colors },
       },
       indicator: { ohlc: colors },
+      grid: { horizontal: { color: grid }, vertical: { color: grid } },
+      xAxis: axis,
+      yAxis: axis,
+      separator: { color: line },
     });
     chart.setStyles(fontStyles(chart.getStyles(), getComputedStyle(document.body).fontFamily));
     chart.setSymbol({ ticker: symbol, pricePrecision: 2, volumePrecision: 0 });
@@ -233,7 +242,7 @@ export function CandlestickChart({ symbol, bars, from, heading, actions, footer 
 
   const takeSnapshot = () => {
     const link = document.createElement("a");
-    link.href = chartRef.current!.getConvertPictureUrl(true, "png", "#131c2a");
+    link.href = chartRef.current!.getConvertPictureUrl(true, "png", CHART_COLORS.surface);
     link.download = `${symbol}.png`;
     link.click();
   };
@@ -255,9 +264,12 @@ export function CandlestickChart({ symbol, bars, from, heading, actions, footer 
       <div className="tv-top" role="toolbar" aria-label="Biểu đồ">
         {heading}
         <details name="tv-menu">
-          <summary className="tv-button" title="Kiểu nến">
+          <summary
+            className="tv-icon"
+            title={`Kiểu nến: ${CANDLE_TYPES[candleType as keyof typeof CANDLE_TYPES]}`}
+            aria-label="Kiểu nến"
+          >
             <ChartIcon name="candle" />
-            {CANDLE_TYPES[candleType as keyof typeof CANDLE_TYPES]}
           </summary>
           <div className="tv-menu">
             {Object.entries(CANDLE_TYPES).map(([type, label]) => (
@@ -317,7 +329,11 @@ export function CandlestickChart({ symbol, bars, from, heading, actions, footer 
           onClear={() => chartRef.current!.removeOverlay()}
         />
         <div className="tv-canvas">
-          <div ref={box} className="candles" style={{ "--chart-min": `${280 + subPanes * 90}px` } as CSSProperties} />
+          <div
+            ref={box}
+            className="candles"
+            style={{ "--chart-min": `${170 + Math.max(0, subPanes - 1) * 66}px` } as CSSProperties}
+          />
         </div>
       </div>
 

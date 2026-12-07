@@ -5,16 +5,7 @@ import type { Quote } from "../types";
 import { ChartIcon } from "./chart-icons";
 import { Watchlist } from "./watchlist";
 
-export type PanelTab = "compare" | "drawdown" | "returns";
-
-type Workspace = {
-  toggleWatchlist: () => void;
-  // giữ ở đây để không bị đặt lại khi đổi mã
-  panelTab: PanelTab;
-  setPanelTab: (tab: PanelTab) => void;
-  panelOpen: boolean;
-  setPanelOpen: (open: boolean) => void;
-};
+type Workspace = { toggleWatchlist: () => void };
 
 const WorkspaceContext = createContext<Workspace | null>(null);
 export const useWorkspace = () => useContext(WorkspaceContext)!;
@@ -25,8 +16,6 @@ export function WorkspaceShell({ quotes, children }: { quotes: Quote[]; children
   // máy tính: bảng giá mở sẵn và thu gọn được; điện thoại: ngăn kéo đóng sẵn
   const [collapsed, setCollapsed] = useState(false);
   const [drawer, setDrawer] = useState(false);
-  const [panelTab, setPanelTab] = useState<PanelTab>("compare");
-  const [panelOpen, setPanelOpen] = useState(true);
 
   const toggleWatchlist = () => {
     if (window.matchMedia(NARROW_SCREEN).matches) setDrawer(!drawer);
@@ -34,7 +23,7 @@ export function WorkspaceShell({ quotes, children }: { quotes: Quote[]; children
   };
 
   return (
-    <WorkspaceContext value={{ toggleWatchlist, panelTab, setPanelTab, panelOpen, setPanelOpen }}>
+    <WorkspaceContext value={{ toggleWatchlist }}>
       <div className="workspace" data-collapsed={collapsed} data-drawer={drawer}>
         <main className="stage">{children}</main>
         {drawer && (

@@ -35,6 +35,7 @@ def fetch_daily_bars(session: requests.Session, symbol: str, start: date, end: d
                 "volume": quote["totalVolume"],  # gồm cả giao dịch thỏa thuận
                 "value": quote["totalValue"],
                 "adj_ratio": quote["adjRatio"],
+                "reference": quote["priceBasic"] or None,  # giá tham chiếu
             }
         if len(rows) == seen:  # hết dữ liệu
             return list(rows.values())

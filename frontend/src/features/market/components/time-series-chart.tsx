@@ -13,19 +13,30 @@ import { useEffect, useRef, useState } from "react";
 import { formatDate, formatPrice } from "@/lib/format";
 import type { Point } from "../types";
 
-export const CHART_COLORS = { stock: "#3987e5", vnindex: "#c98500", vn30: "#d55181", up: "#22b573", down: "#ef5361" };
+// canvas không đọc được biến CSS, giữ khớp với globals.css
+export const CHART_COLORS = {
+  stock: "#4c82fb",
+  vnindex: "#c98500",
+  vn30: "#d55181",
+  up: "#2ebd85",
+  down: "#f6465d",
+  flat: "#f0b90b",
+  surface: "#11141b",
+  grid: "#1b1f2a",
+  line: "#222734",
+  text: "#8b93a5",
+};
 
 export type ChartLine = { name: string; color: string; data: Point[] };
 
 type Props = {
-  height: number;
   label: string;
   lines: ChartLine[];
   area?: boolean;
   format?: (v: number) => string;
 };
 
-export function TimeSeriesChart({ height, label, lines, area, format = formatPrice }: Props) {
+export function TimeSeriesChart({ label, lines, area, format = formatPrice }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const [hover, setHover] = useState<{ time: string; items: [string, string, string][] } | null>(null);
 
@@ -34,10 +45,11 @@ export function TimeSeriesChart({ height, label, lines, area, format = formatPri
       autoSize: true,
       layout: {
         background: { type: ColorType.Solid, color: "transparent" },
-        textColor: "#8d9db3",
+        textColor: CHART_COLORS.text,
+        attributionLogo: false, // ghi nguồn bằng chữ ở cuối bảng giá
         fontFamily: getComputedStyle(document.body).fontFamily,
       },
-      grid: { vertLines: { visible: false }, horzLines: { color: "#1f2a3c" } },
+      grid: { vertLines: { visible: false }, horzLines: { color: CHART_COLORS.grid } },
       rightPriceScale: { borderVisible: false },
       timeScale: { borderVisible: false, minBarSpacing: 0.05 },
       localization: { locale: "vi-VN", dateFormat: "dd/MM/yyyy" },
@@ -103,7 +115,7 @@ export function TimeSeriesChart({ height, label, lines, area, format = formatPri
           )}
         </p>
       </figcaption>
-      <div ref={box} style={{ height }} />
+      <div ref={box} className="plot" />
     </figure>
   );
 }

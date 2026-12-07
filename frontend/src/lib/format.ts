@@ -5,6 +5,9 @@ export const formatPrice = (value: number) => decimal.format(value);
 export const formatVolume = (value: number) => compact.format(value);
 export const formatSigned = (value: number) => (value > 0 ? "+" : "") + decimal.format(value);
 export const formatPercent = (ratio: number) => `${formatSigned(ratio * 100)}%`;
+const billions = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 0 });
+/** đồng thành "1.234 tỷ" */
+export const formatBillions = (dong: number) => `${billions.format(dong / 1e9)} tỷ`;
 /** 2026-12-07 thành 07/12/2026 */
 export const formatDate = (isoDate: string) => isoDate.split("-").reverse().join("/");
 

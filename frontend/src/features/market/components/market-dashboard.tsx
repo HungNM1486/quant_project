@@ -35,15 +35,15 @@ export function MarketDashboard({ quote, target, benchmarks }: Props) {
           <div className="quote">
             <h1>{symbol}</h1>
             <strong className={priceDirection(quote.change_ratio)}>{formatPrice(quote.close)}</strong>
-            <span className={priceDirection(quote.change_ratio)}>
+            <span className={`chip ${priceDirection(quote.change_ratio)}`}>
               {formatSigned(quote.change)} ({formatPercent(quote.change_ratio)})
             </span>
-            <small>Phiên {formatDate(lastDate)}, giá điều chỉnh</small>
+            <small>{formatDate(lastDate)}</small>
           </div>
         }
         actions={
           <>
-            <SyncButton symbol={symbol} label="Cập nhật dữ liệu" />
+            <SyncButton symbol={symbol} label="Cập nhật" />
             <WatchlistToggle />
           </>
         }
@@ -62,7 +62,7 @@ export function MarketDashboard({ quote, target, benchmarks }: Props) {
           </fieldset>
         }
       />
-      <AnalysisPanel symbol={symbol} rangeLabel={range.label} summary={summary} />
+      <AnalysisPanel target={target} benchmarks={benchmarks} from={from} rangeLabel={range.label} summary={summary} />
     </>
   );
 }

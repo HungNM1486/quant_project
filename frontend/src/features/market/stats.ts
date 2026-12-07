@@ -78,3 +78,41 @@ export function summarizeRange(target: Series, benchmarks: Series[], from: strin
     versusMarket: pair?.[0].length ? (pair[0].at(-1)!.value - pair[1].at(-1)!.value) / 100 : null,
   };
 }
+
+/** Lợi suất từ phiên cuối cùng không muộn hơn `since` đến nay. null nếu chưa có dữ liệu xa đến vậy. */
+export function returnSince(bars: DailyBar[], since: string) {
+  const base = bars.findLast((bar) => bar.time <= since);
+  return base ? bars.at(-1)!.close / base.close - 1 : null;
+}
+
+export function trailingReturns(bars: DailyBar[]) {
+  const last = bars.at(-1)!.time;
+  const weekAgo = new Date(Date.parse(`${last}T00:00:00Z`) - 7 * 86_400_000).toISOString().slice(0, 10);
+  return [
+    { label: "1 tuần", value: returnSince(bars, weekAgo) },
+    { label: "1 tháng", value: returnSince(bars, getRangeStart(last, 1)) },
+    { label: "3 tháng", value: returnSince(bars, getRangeStart(last, 3)) },
+    // mốc đầu năm là phiên cuối của năm trước
+    { label: "Từ đầu năm", value: returnSince(bars, `${Number(last.slice(0, 4)) - 1}-12-31`) },
+    { label: "1 năm", value: returnSince(bars, getRangeStart(last, 12)) },
+  ];
+}
+
+/** Beta và tương quan của lợi suất ngày so với thị trường, chỉ tính các ngày cả hai cùng có. */
+export function betaAndCorrelation(bars: DailyBar[], market: DailyBar[], from: string) {
+  const marketReturns = new Map(dailyReturns(market).map((p) => [p.time, p.value]));
+  const pairs = dailyReturns(bars)
+    .filter((p) => p.time >= from && marketReturns.has(p.time))
+    .map((p) => [p.value, marketReturns.get(p.time)!]);
+  if (pairs.length < 2) return null;
+  const mean = (i: number) => pairs.reduce((sum, pair) => sum + pair[i], 0) / pairs.length;
+  const [meanStock, meanMarket] = [mean(0), mean(1)];
+  const covariance = pairs.reduce((sum, [s, m]) => sum + (s - meanStock) * (m - meanMarket), 0) / (pairs.length - 1);
+  const deviationStock = standardDeviation(pairs.map((p) => p[0]));
+  const deviationMarket = standardDeviation(pairs.map((p) => p[1]));
+  if (!deviationStock || !deviationMarket) return null;
+  return {
+    beta: covariance / deviationMarket ** 2,
+    correlation: covariance / (deviationStock * deviationMarket),
+  };
+}

@@ -1,7 +1,9 @@
 .workspace {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 272px;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 6px;
   height: 100dvh;
+  padding: 6px;
 }
 .workspace[data-collapsed="true"] {
   grid-template-columns: minmax(0, 1fr);
@@ -9,6 +11,7 @@
 .stage {
   display: flex;
   flex-direction: column;
+  gap: 6px;
   min-width: 0;
   min-height: 0;
   overflow-y: auto;
@@ -46,9 +49,11 @@
 }
 .quote h1 {
   font-size: 20px;
+  letter-spacing: -0.01em;
 }
 .quote strong {
   font-size: 18px;
+  font-weight: 600;
 }
 .quote small {
   color: var(--muted);
@@ -62,12 +67,13 @@
   font-size: 12px;
 }
 .sync-button {
-  padding: 5px 10px;
+  padding: 4px 12px;
   font: inherit;
+  font-weight: 500;
   color: var(--text);
   background: var(--raised);
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: 7px;
   cursor: pointer;
 }
 .sync-button:disabled {
@@ -80,84 +86,154 @@
   flex-wrap: wrap;
   gap: 2px;
   min-width: 0;
+  padding: 2px;
+  background: var(--board);
   border: 0;
+  border-radius: 8px;
 }
-.ranges button,
-.panel-tabs button {
+.ranges button {
   white-space: nowrap;
+  padding: 2px 8px;
   font: inherit;
   color: var(--muted);
   background: none;
   border: 0;
+  border-radius: 6px;
   cursor: pointer;
 }
-.ranges button {
-  padding: 3px 9px;
-  border-radius: 4px;
+.ranges button:hover {
+  color: var(--text);
 }
 .ranges button[aria-pressed="true"] {
   color: var(--text);
   background: var(--selected);
 }
 
-.panel {
+/* biểu đồ nến chiếm khoảng 40% màn hình, phần còn lại cho số liệu */
+.stage .tv {
   flex: none;
-  border-top: 4px solid var(--board);
+  height: max(320px, 43dvh);
 }
-.panel-tabs {
+.stage .tv,
+.figures dl,
+.cell,
+.watchlist {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.analysis {
   display: flex;
-  overflow-x: auto;
-  padding: 0 8px;
-  border-bottom: 1px solid var(--line);
-}
-.panel[data-open="false"] .panel-tabs {
-  border-bottom: 0;
-}
-.panel-tabs button {
-  padding: 7px 12px;
-  font-size: 13px;
-  border-bottom: 2px solid transparent;
-}
-.panel-tabs button[aria-selected="true"] {
-  color: var(--text);
-  border-bottom-color: var(--accent);
-}
-.panel-body {
-  display: grid;
-  grid-template-columns: 190px minmax(0, 1fr);
-  height: 244px;
-}
-.panel dl {
-  display: flex;
+  flex: 1;
   flex-direction: column;
-  justify-content: space-evenly;
-  padding: 6px 16px;
-  border-right: 1px solid var(--line);
+  gap: 6px;
 }
-.panel dt {
+.figures {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.figures dl {
+  padding: 6px 12px 7px;
+}
+.figures h2 {
+  margin-bottom: 2px;
   font-size: 12px;
+  font-weight: 600;
+}
+.figures div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 18px;
+}
+.figures dt {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   color: var(--muted);
 }
-.panel dd {
-  font-size: 18px;
+.figures dd {
+  white-space: nowrap;
   font-weight: 500;
 }
-.panel-plot {
-  min-width: 0;
-  padding: 8px 12px 0;
+.cells {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(150px, 1fr);
+  gap: 6px;
 }
-.panel-plot h2 {
+.cell {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 5px 12px;
+}
+.cell figure {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.cell h2 {
   font-size: 12px;
+  font-weight: 600;
+}
+.cell figcaption {
+  min-height: 20px;
+}
+.plot,
+.cell .histogram {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+.sessions {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+}
+.sessions table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.sessions th,
+.sessions td {
+  white-space: nowrap;
+  padding: 1px 6px;
+  text-align: right;
   font-weight: 400;
+}
+.sessions tr > :first-child {
+  text-align: left;
+}
+.sessions thead th {
+  position: sticky;
+  top: 0;
   color: var(--muted);
+  background: var(--bg);
+}
+
+/* màn hình thấp: xếp bốn ô thành một hàng cho khỏi cuộn */
+@media (min-width: 901px) and (max-height: 760px) {
+  .cells {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.3fr);
+  }
+  /* ô hẹp: bỏ cột Giá trị (đã có ở "Phiên gần nhất") */
+  .sessions tr > :nth-child(5) {
+    display: none;
+  }
 }
 
 .watchlist {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  background: var(--board);
-  border-left: 1px solid var(--line);
+  overflow: hidden;
 }
 .workspace[data-collapsed="true"] .watchlist {
   display: none;
@@ -165,25 +241,25 @@
 .watchlist-head {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 10px 12px 6px;
+  gap: 6px;
+  padding: 8px 10px 4px;
   border-bottom: 1px solid var(--line);
 }
 .watchlist-head input {
   width: 100%;
-  padding: 7px 10px;
+  padding: 5px 10px;
   font: inherit;
   color: inherit;
-  background: var(--bg);
+  background: var(--board);
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: 8px;
 }
 .watchlist-body {
   flex: 1;
   overflow-y: auto;
 }
 .watchlist h2 {
-  padding: 8px 12px 2px;
+  padding: 4px 10px 0;
   font-size: 12px;
   font-weight: 500;
   color: var(--muted);
@@ -192,33 +268,52 @@
   list-style: none;
 }
 .columns,
-.watchlist a {
+.watchlist li a {
   display: grid;
-  grid-template-columns: 1fr 72px 72px;
+  grid-template-columns: 1fr 58px 66px 56px;
   gap: 4px;
 }
 .columns {
   font-size: 12px;
   color: var(--muted);
 }
-.watchlist a span,
+.watchlist .volume {
+  color: var(--muted);
+}
+.watchlist li a .chip {
+  line-height: 17px;
+}
+.watchlist li a span,
 .columns span:not(:first-child) {
   text-align: right;
 }
-.watchlist a {
-  padding: 4px 12px;
+.watchlist li a {
+  align-items: center;
+  margin: 0 4px;
+  padding: 0 6px;
+  font-size: 13px;
+  line-height: 21px;
+  border-radius: 6px;
   color: inherit;
   text-decoration: none;
 }
-.watchlist a:hover {
+.watchlist li a:hover {
   background: var(--hover);
 }
-.watchlist a[aria-current] {
+.watchlist li a[aria-current] {
   background: var(--selected);
-  box-shadow: inset 3px 0 var(--accent);
 }
 .watchlist .note {
   padding: 12px;
+}
+.credit {
+  padding: 4px 10px;
+  font-size: 11px;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+}
+.credit-link {
+  color: inherit;
 }
 .backdrop {
   display: none;
@@ -235,25 +330,20 @@
     overflow: visible;
   }
   .stage .tv {
-    flex: none;
+    height: 480px;
   }
-  .stage .tv-body {
-    height: 68dvh;
+  .ranges button {
+    padding: 2px 3px;
   }
-  .panel-body {
-    display: block;
-    height: auto;
+  .stage .tv-bottom .tv-button {
+    padding: 4px;
   }
-  .panel dl {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    padding: 12px;
-    border-right: 0;
-    border-bottom: 1px solid var(--line);
+  .figures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .panel-plot {
-    padding-bottom: 12px;
+  .cells {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: 210px;
   }
   .watchlist,
   .workspace[data-collapsed="true"] .watchlist {
@@ -261,7 +351,7 @@
     inset: 0 0 0 auto;
     z-index: 40;
     display: none;
-    width: min(300px, 86vw);
+    width: min(310px, 90vw);
   }
   .workspace[data-drawer="true"] .watchlist {
     display: flex;
