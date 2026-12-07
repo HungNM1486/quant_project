@@ -1,0 +1,129 @@
+:root {
+  color-scheme: dark;
+  --bg: #131c2a;
+  --board: #0e1521;
+  --raised: #1b2638;
+  --hover: #172133;
+  --selected: #1d2b44;
+  --line: #263347;
+  --text: #e5ecf5;
+  --muted: #8d9db3;
+  --accent: #3987e5;
+  /* quy ước bảng giá Việt Nam */
+  --up: #22b573;
+  --down: #ef5361;
+  --flat: #e8bd45;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+body {
+  font-size: 14px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  background: var(--bg);
+}
+h1 {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+h2 {
+  font-size: 14px;
+  font-weight: 600;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.up {
+  color: var(--up);
+}
+.down {
+  color: var(--down);
+}
+.flat {
+  color: var(--flat);
+}
+.note {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* biểu đồ đường và phân bố trong bảng phân tích */
+figure {
+  min-width: 0;
+}
+figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 16px;
+  min-height: 24px;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.legend b {
+  font-weight: 500;
+  color: var(--text);
+}
+.legend i {
+  display: inline-block;
+  width: 10px;
+  height: 3px;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.histogram {
+  display: flex;
+  gap: 2px;
+  height: 180px;
+  border-bottom: 1px solid var(--line);
+}
+.histogram div {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+}
+.histogram div:hover {
+  background: var(--selected);
+}
+.histogram span {
+  display: block;
+  width: 100%;
+  background: currentColor;
+  border-radius: 4px 4px 0 0;
+}
+.axis {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* trang báo lỗi */
+.error-page {
+  max-width: 560px;
+  padding: 32px 24px;
+}
+.error-page pre {
+  margin: 12px 0;
+  overflow-x: auto;
+}
+.error-page button {
+  padding: 6px 12px;
+  font: inherit;
+  color: inherit;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  cursor: pointer;
+}
