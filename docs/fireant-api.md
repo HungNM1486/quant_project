@@ -34,14 +34,17 @@ Dữ liệu từng phiên. Tham số: `startDate`, `endDate` (dạng `YYYY-MM-DD
 | `priceOpen`, `priceHigh`, `priceLow`, `priceClose` | Giá mở, cao, thấp, đóng | có |
 | `priceBasic` | Giá tham chiếu | có (cột `reference`) |
 | `priceAverage` | Giá trung bình | chưa |
-| `totalVolume`, `totalValue` | Tổng khối lượng, tổng giá trị | có |
+| `totalVolume`, `totalValue` | Tổng khối lượng, tổng giá trị (gồm thỏa thuận) | `value` = `totalValue` − `putthroughValue` |
 | `adjRatio` | Hệ số điều chỉnh | có |
-| `dealVolume`, `putthroughVolume`, `putthroughValue` | Khớp lệnh, thoả thuận | chưa |
+| `dealVolume` | Khối lượng khớp lệnh | có (cột `volume`) |
+| `putthroughVolume`, `putthroughValue` | Thỏa thuận | chỉ dùng `putthroughValue` để trừ |
 | `buyForeignQuantity`, `buyForeignValue`, `sellForeignQuantity`, `sellForeignValue`, `currentForeignRoom` | Khối ngoại | chưa |
 | `propTradingNetDealValue`, `propTradingNetPTValue`, `propTradingNetValue` | Tự doanh mua ròng | chưa |
 | `buyCount`, `buyQuantity`, `sellCount`, `sellQuantity` | Số lệnh và khối lượng đặt | chưa |
 
 Giá cổ phiếu tính bằng **nghìn đồng**, chỉ số tính bằng điểm, giá trị tính bằng đồng.
+
+**Cảnh báo:** ngày 16/07/2025, `totalVolume` không bằng khớp lệnh cộng thỏa thuận (thấy ở HPG, LPB, VNM). Riêng HPG, `value` tính ra của ngày này thấp hơn thực tế.
 
 **Cảnh báo:** trước 2021, ở nhiều ngày chốt quyền `priceBasic` vẫn bằng giá đóng cửa hôm trước (chưa điều chỉnh). Không dùng giá tham chiếu cũ để backtest.
 

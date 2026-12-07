@@ -32,8 +32,9 @@ def fetch_daily_bars(session: requests.Session, symbol: str, start: date, end: d
                 "high": quote["priceHigh"],
                 "low": quote["priceLow"],
                 "close": quote["priceClose"],
-                "volume": quote["totalVolume"],  # gồm cả giao dịch thỏa thuận
-                "value": quote["totalValue"],
+                # chỉ tính khớp lệnh, bỏ giao dịch thỏa thuận
+                "volume": quote["dealVolume"],
+                "value": quote["totalValue"] - quote["putthroughValue"],
                 "adj_ratio": quote["adjRatio"],
                 "reference": quote["priceBasic"] or None,  # giá tham chiếu
             }
