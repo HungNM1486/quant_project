@@ -28,23 +28,40 @@ print(response.json())
 
 Dữ liệu từng phiên. Tham số: `startDate`, `endDate` (dạng `YYYY-MM-DD`), `offset`, `limit`.
 
-| Trường | Ý nghĩa | App đã lưu |
+Mọi trường đều được lưu vào bảng `symbols`. Cột lấy thẳng từ nguồn giữ nguyên giá trị, chưa điều chỉnh.
+
+| Cột | Trường Fireant | Ý nghĩa |
 |---|---|---|
-| `date` | Ngày giao dịch | có |
-| `priceOpen`, `priceHigh`, `priceLow`, `priceClose` | Giá mở, cao, thấp, đóng | có |
-| `priceBasic` | Giá tham chiếu | có (cột `reference`) |
-| `priceAverage` | Giá trung bình | chưa |
-| `totalVolume`, `totalValue` | Tổng khối lượng, tổng giá trị (gồm thỏa thuận) | `value` = `totalValue` − `putthroughValue` |
-| `adjRatio` | Hệ số điều chỉnh | có |
-| `dealVolume` | Khối lượng khớp lệnh | có (cột `volume`) |
-| `putthroughVolume`, `putthroughValue` | Thỏa thuận | chỉ dùng `putthroughValue` để trừ |
-| `buyForeignQuantity`, `buyForeignValue`, `sellForeignQuantity`, `sellForeignValue`, `currentForeignRoom` | Khối ngoại | chưa |
-| `propTradingNetDealValue`, `propTradingNetPTValue`, `propTradingNetValue` | Tự doanh mua ròng | chưa |
-| `buyCount`, `buyQuantity`, `sellCount`, `sellQuantity` | Số lệnh và khối lượng đặt | chưa |
+| `open` | `priceOpen` | Giá mở cửa, chưa điều chỉnh |
+| `high` | `priceHigh` | Giá cao nhất, chưa điều chỉnh |
+| `low` | `priceLow` | Giá thấp nhất, chưa điều chỉnh |
+| `close` | `priceClose` | Giá đóng cửa, chưa điều chỉnh |
+| `reference_price` | `priceBasic` | Giá tham chiếu, chưa điều chỉnh |
+| `average_price` | `priceAverage` | Giá trung bình trong phiên, chưa điều chỉnh |
+| `adjustment_ratio` | `adjRatio` | Hệ số điều chỉnh: giá điều chỉnh = giá / hệ số |
+| `price_unit` | `unit` | Đơn vị của giá, tính bằng đồng (1000 = nghìn đồng) |
+| `matched_volume` | `dealVolume` | Khối lượng khớp lệnh (cổ phiếu) |
+| `matched_value` | `totalValue` − `putthroughValue` | Giá trị khớp lệnh (đồng) |
+| `negotiated_volume` | `putthroughVolume` | Khối lượng thỏa thuận (cổ phiếu) |
+| `negotiated_value` | `putthroughValue` | Giá trị thỏa thuận (đồng) |
+| `total_volume` | `totalVolume` | Tổng khối lượng do Fireant trả về, gồm thỏa thuận |
+| `total_value` | `totalValue` | Tổng giá trị do Fireant trả về (đồng) |
+| `foreign_buy_volume` | `buyForeignQuantity` | Khối ngoại mua (cổ phiếu) |
+| `foreign_buy_value` | `buyForeignValue` | Khối ngoại mua (đồng) |
+| `foreign_sell_volume` | `sellForeignQuantity` | Khối ngoại bán (cổ phiếu) |
+| `foreign_sell_value` | `sellForeignValue` | Khối ngoại bán (đồng) |
+| `foreign_room` | `currentForeignRoom` | Room còn lại cho khối ngoại (cổ phiếu) |
+| `buy_order_count` | `buyCount` | Số lệnh đặt mua |
+| `buy_order_volume` | `buyQuantity` | Khối lượng đặt mua (cổ phiếu) |
+| `sell_order_count` | `sellCount` | Số lệnh đặt bán |
+| `sell_order_volume` | `sellQuantity` | Khối lượng đặt bán (cổ phiếu) |
+| `proprietary_matched_net_value` | `propTradingNetDealValue` | Tự doanh mua ròng qua khớp lệnh (đồng) |
+| `proprietary_negotiated_net_value` | `propTradingNetPTValue` | Tự doanh mua ròng qua thỏa thuận (đồng) |
+| `proprietary_total_net_value` | `propTradingNetValue` | Tự doanh mua ròng tổng cộng (đồng) |
 
 Giá cổ phiếu tính bằng **nghìn đồng**, chỉ số tính bằng điểm, giá trị tính bằng đồng.
 
-**Cảnh báo:** ngày 16/07/2025, `totalVolume` không bằng khớp lệnh cộng thỏa thuận (thấy ở HPG, LPB, VNM). Riêng HPG, `value` tính ra của ngày này thấp hơn thực tế.
+**Cảnh báo:** có phiên `totalVolume` không bằng khớp lệnh cộng thỏa thuận (nhiều nhất ngày 16/07/2025), hoặc `putthroughValue` lớn hơn `totalValue` (hay gặp ở VN30, HNXINDEX). Khi đó app giữ nguyên `totalValue`, không trừ. Giá trị giao dịch của chỉ số không đáng tin.
 
 **Cảnh báo:** trước 2021, ở nhiều ngày chốt quyền `priceBasic` vẫn bằng giá đóng cửa hôm trước (chưa điều chỉnh). Không dùng giá tham chiếu cũ để backtest.
 
@@ -103,7 +120,7 @@ Lần gọi ngày 07/12/2026 trả 131 sự kiện của 122 mã. Còn trang sau
 | 2 | Cổ tức cổ phiếu | Cổ tức năm 2026 bằng cổ phiếu, tỷ lệ 100:15 |
 | 3 | Phát hành thêm cho cổ đông hiện hữu | Phát hành CP cho CĐHH, tỷ lệ 1:1, giá 10000đ/CP |
 
-- `recordDate` là **ngày giao dịch không hưởng quyền**, tức ngày giá được điều chỉnh. Đã đối chiếu: 74/74 lần `adj_ratio` của 30 cổ phiếu VN30 thay đổi (từ 01/2025 đến 07/12/2026) đều trùng `recordDate`.
+- `recordDate` là **ngày giao dịch không hưởng quyền**, tức ngày giá được điều chỉnh. Đã đối chiếu: 74/74 lần `adjustment_ratio` của 30 cổ phiếu VN30 thay đổi (từ 01/2025 đến 07/12/2026) đều trùng `recordDate`.
 - `registrationDate` và `executionDate` không trùng ngày nào trong số đó. Theo tên và dữ liệu thì có vẻ là ngày đăng ký cuối cùng và ngày thực hiện, nhưng chưa xác nhận.
 - Chưa kiểm tra `startDate`, `endDate` lọc theo loại ngày nào, và còn `type` nào khác ngoài ba loại trên không.
 - Dùng để biết mã nào cần đồng bộ lại: sau `recordDate`, hệ số điều chỉnh của các ngày cũ thay đổi.

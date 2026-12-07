@@ -7,6 +7,7 @@ import requests
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
+from app.clients.fireant import EXTRA_FIELDS
 from app.config import Settings, get_settings
 from app.database import get_connection, get_engine
 from app.main import app
@@ -15,16 +16,17 @@ from app.repositories import market as repository
 
 def bar(day, close, adj_ratio, reference=None):
     return {
+        **dict.fromkeys(EXTRA_FIELDS),
         "symbol_code": "AAA",
         "date": day,
         "open": close,
         "high": close,
         "low": close,
         "close": close,
-        "volume": 10,
-        "value": 20,
-        "adj_ratio": adj_ratio,
-        "reference": reference,
+        "matched_volume": 10,
+        "matched_value": 20,
+        "adjustment_ratio": adj_ratio,
+        "reference_price": reference,
     }
 
 
