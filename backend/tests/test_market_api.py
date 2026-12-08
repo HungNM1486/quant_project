@@ -67,7 +67,7 @@ def test_reference_price_wins_over_previous_close(client, monkeypatch):
 def test_daily_bars_are_adjusted_and_filtered(client):
     bars = client.get("/api/v1/symbols/aaa/bars").json()
     assert [b["close"] for b in bars] == [10, 11]
-    assert [b["turnover"] for b in bars] == [10, 20]
+    assert [b["turnover"] for b in bars] == [20, 20]  # tiền thật, không chia hệ số
     filtered = client.get("/api/v1/symbols/AAA/bars", params={"start": "2026-01-02"}).json()
     assert [b["time"] for b in filtered] == ["2026-01-02"]
 

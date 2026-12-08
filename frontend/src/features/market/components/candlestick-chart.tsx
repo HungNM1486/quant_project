@@ -93,7 +93,8 @@ function toKLineData(bars: DailyBar[]): KLineData[] {
     low: bar.low,
     close: bar.close,
     volume: bar.volume,
-    turnover: bar.turnover / 1000, // giá cổ phiếu tính bằng nghìn đồng, nên giá trị cũng vậy
+    // chỉ dùng cho AVP (= turnover / volume): phải theo giá điều chỉnh như nến, không phải tiền thật
+    turnover: (bar.average_price ?? bar.close) * bar.volume,
   }));
 }
 

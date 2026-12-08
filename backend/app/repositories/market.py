@@ -77,13 +77,13 @@ CROSS JOIN LATERAL (
 ) liquidity
 ORDER BY codes.symbol_code""")
 
-# Giá và giá trị khớp lệnh chia cho adjustment_ratio, khối lượng và dòng tiền giữ nguyên.
+# Giá chia cho adjustment_ratio. Khối lượng, giá trị khớp lệnh và dòng tiền giữ nguyên số thật.
 # Làm tròn để trang nhẹ hơn. Bỏ phiên có giá 0 (nguồn không có giá), nếu không lợi suất thành chia cho 0.
 LIST_DAILY_BARS = text("""
 SELECT date AS time,
        round(open / adjustment_ratio, 4)::float8 AS open, round(high / adjustment_ratio, 4)::float8 AS high,
        round(low / adjustment_ratio, 4)::float8 AS low, round(close / adjustment_ratio, 4)::float8 AS close,
-       matched_volume::float8 AS volume, round(matched_value / adjustment_ratio)::float8 AS turnover,
+       matched_volume::float8 AS volume, round(matched_value)::float8 AS turnover,
        round(reference_price / adjustment_ratio, 4)::float8 AS reference,
        round(average_price / adjustment_ratio, 4)::float8 AS average_price,
        round(foreign_buy_value - foreign_sell_value)::float8 AS foreign_net_value,
