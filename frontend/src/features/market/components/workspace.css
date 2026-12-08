@@ -420,7 +420,8 @@
     height: max(250px, 40dvh);
   }
   .stage .tv-top,
-  .stage .tv-bottom {
+  .stage .tv-bottom,
+  .workspace .watchlist-title {
     padding-block: 1px;
   }
   /* đủ chỗ cho hai cột công cụ, nếu không cột thứ hai đè lên biểu đồ */
@@ -462,25 +463,40 @@
   padding: 8px 10px 4px;
   border-bottom: 1px solid var(--line);
 }
-.watchlist-head input,
-.watchlist-head select {
+/* cao bằng thanh công cụ của biểu đồ để hai đường kẻ thẳng hàng */
+.watchlist-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px 4px 10px;
+  border-bottom: 1px solid var(--line);
+}
+.watchlist-title input {
   width: 100%;
-  padding: 5px 10px;
+  min-width: 0;
+  height: 28px;
+  padding: 0 10px;
   font: inherit;
+  font-size: 13px;
   color: inherit;
   background: var(--board);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 6px;
+}
+.watchlist-head .ranges {
+  align-self: flex-start;
+  font-size: 13px;
 }
 .watchlist-body {
   flex: 1;
   overflow-y: auto;
 }
 .watchlist h2 {
-  padding: 4px 10px 0;
   font-size: 12px;
-  font-weight: 500;
-  color: var(--muted);
+  white-space: nowrap;
+}
+.watchlist-body h2 {
+  padding: 4px 10px 0;
 }
 .watchlist ul {
   list-style: none;
@@ -512,9 +528,6 @@
 .watchlist .volume {
   color: var(--muted);
 }
-.watchlist li a .chip {
-  line-height: 17px;
-}
 .watchlist li a span {
   text-align: right;
 }
@@ -545,9 +558,21 @@
 }
 .credit-link {
   color: inherit;
+  text-decoration: none;
+}
+.credit-link:hover {
+  text-decoration: underline;
 }
 .backdrop {
   display: none;
+}
+
+/* cột bảng giá còn 260px: thu cột số để "VNINDEX" và giá trị không bị cắt. Đặt sau để ghi đè quy tắc gốc */
+@media (min-width: 901px) and (max-width: 1280px) {
+  .watchlist .columns,
+  .watchlist li a {
+    grid-template-columns: 1fr 56px 54px 56px;
+  }
 }
 
 @media (max-width: 900px) {

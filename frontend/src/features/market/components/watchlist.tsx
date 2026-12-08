@@ -16,9 +16,9 @@ const COLUMNS = [
   { key: "turnover", label: "GT" },
 ] as const;
 const LIQUIDITY = [
-  { value: 0, label: "Mọi thanh khoản" },
-  { value: 1e9, label: "Từ 1 tỷ/phiên (TB 20 phiên)" },
-  { value: 1e10, label: "Từ 10 tỷ/phiên (TB 20 phiên)" },
+  { value: 0, label: "Tất cả" },
+  { value: 1e9, label: "≥ 1 tỷ" },
+  { value: 1e10, label: "≥ 10 tỷ" },
 ];
 
 export function Watchlist({ quotes, onNavigate }: { quotes: Quote[]; onNavigate: () => void }) {
@@ -68,7 +68,7 @@ export function Watchlist({ quotes, onNavigate }: { quotes: Quote[]; onNavigate:
               <Link href={href(q.symbol)} onClick={onNavigate} aria-current={q.symbol === current ? "page" : undefined}>
                 <b>{q.symbol}</b>
                 <span className={priceDirection(q.change_ratio)}>{formatPrice(q.close)}</span>
-                <span className={`chip ${priceDirection(q.change_ratio)}`}>{formatPercent(q.change_ratio)}</span>
+                <span className={priceDirection(q.change_ratio)}>{formatPercent(q.change_ratio)}</span>
                 <span className="volume">{formatMoney(q.turnover)}</span>
               </Link>
             </li>
@@ -79,7 +79,8 @@ export function Watchlist({ quotes, onNavigate }: { quotes: Quote[]; onNavigate:
 
   return (
     <nav className="watchlist" aria-label="Bảng giá">
-      <div className="watchlist-head">
+      <div className="watchlist-title">
+        <h2>Bảng giá</h2>
         <input
           value={search}
           onChange={(e) => {
@@ -93,26 +94,29 @@ export function Watchlist({ quotes, onNavigate }: { quotes: Quote[]; onNavigate:
             setSearch("");
             onNavigate();
           }}
-          placeholder="Tìm hoặc thêm mã"
+          placeholder="Tìm hoặc thêm mã…"
           aria-label="Tìm hoặc thêm mã"
           maxLength={10}
         />
+      </div>
+      <div className="watchlist-head">
         {canAdd && <SyncButton key={term} symbol={term} label={`Tải ${term} từ Fireant`} />}
-        <select
-          value={floor}
-          onChange={(e) => {
-            setFloor(Number(e.target.value));
-            fromTop();
-          }}
-          aria-label="Lọc thanh khoản trung bình 20 phiên"
-          title="Giá trị khớp lệnh trung bình 20 phiên"
-        >
+        <fieldset className="ranges" aria-label="Lọc thanh khoản trung bình 20 phiên">
           {LIQUIDITY.map((option) => (
-            <option key={option.value} value={option.value}>
+            <button
+              type="button"
+              key={option.value}
+              aria-pressed={floor === option.value}
+              title="Giá trị khớp lệnh trung bình 20 phiên"
+              onClick={() => {
+                setFloor(option.value);
+                fromTop();
+              }}
+            >
               {option.label}
-            </option>
+            </button>
           ))}
-        </select>
+        </fieldset>
         <div className="columns">
           {COLUMNS.map((column) => (
             <button

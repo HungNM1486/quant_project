@@ -121,6 +121,8 @@ export function trailingReturns(bars: Close[], market: Close[] = []) {
     // mốc đầu năm là phiên cuối của năm trước
     ["Từ đầu năm", `${Number(last.slice(0, 4)) - 1}-12-31`],
     ["1 năm", getRangeStart(last, 12)],
+    ["3 năm", getRangeStart(last, 36)],
+    ["5 năm", getRangeStart(last, 60)],
   ];
   return periods.map(([label, since]) => ({
     label,
