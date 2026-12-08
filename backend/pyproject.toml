@@ -2,7 +2,6 @@
 name = "quant-backend"
 version = "0.1.0"
 description = "API dữ liệu thị trường Việt Nam"
-readme = "README.md"
 authors = [{ name = "hungnm", email = "hungnm1486@gmail.com" }]
 requires-python = ">=3.13,<3.14"
 # Chỉ những gì server cần khi chạy thật
