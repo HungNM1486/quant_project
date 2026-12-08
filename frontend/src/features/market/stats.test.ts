@@ -8,6 +8,7 @@ import {
   rebase,
   returnSince,
   summarizeRange,
+  trailingReturns,
 } from "./stats.ts";
 import type { DailyBar } from "./types.ts";
 
@@ -95,4 +96,24 @@ test("phiên đứng giá, dòng tiền và tỷ lệ phiên không khớp lện
     "0000-00-00",
   );
   assert.deepEqual([summary.foreignNet, summary.proprietaryNet, summary.idleShare], [-5, 3, 0.5]);
+});
+
+test("tự doanh lũy kế bắt đầu từ phiên có số, VNINDEX cùng mốc kết thúc", () => {
+  const [first, second, third] = bars([10, 11, 12]);
+  const summary = summarizeRange(
+    { name: "AAA", bars: [first, { ...second, proprietary_net_value: 3 }, third] },
+    [],
+    "0000-00-00",
+  );
+  assert.deepEqual(
+    summary.proprietaryFlow.map((p) => [p.time, p.value]),
+    [
+      [second.time, 3],
+      [third.time, 3],
+    ],
+  );
+  // thị trường có thêm một phiên sau mã: phiên đó bị bỏ
+  const stock = bars([10, 10, 10, 10, 10, 10, 10, 11]);
+  const [week] = trailingReturns(stock, bars([100, 100, 100, 100, 100, 100, 100, 120, 999]));
+  assert.ok(Math.abs(week.value! - 0.1) < 1e-9 && Math.abs(week.market! - 0.2) < 1e-9);
 });

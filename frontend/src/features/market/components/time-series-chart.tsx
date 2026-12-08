@@ -18,6 +18,7 @@ export const CHART_COLORS = {
   stock: "#4c82fb",
   vnindex: "#c98500",
   vn30: "#d55181",
+  proprietary: "#d95926",
   up: "#2ebd85",
   down: "#f6465d",
   flat: "#f0b90b",

@@ -78,7 +78,13 @@ export function summarizeRange(target: Series, benchmarks: Benchmark[], from: st
     bought += bar.foreign_net_value ?? 0;
     return { time: bar.time, value: bought };
   });
-  const proprietary = inRange.flatMap((bar) => bar.proprietary_net_value ?? []);
+  // nguồn chỉ có tự doanh từ cuối 2019: trước phiên đầu tiên có số thì không vẽ, thay vì vẽ số 0
+  let owned = 0;
+  const first = inRange.findIndex((bar) => bar.proprietary_net_value !== null);
+  const proprietaryFlow = (first < 0 ? [] : inRange.slice(first)).map((bar) => {
+    owned += bar.proprietary_net_value ?? 0;
+    return { time: bar.time, value: owned };
+  });
 
   return {
     compared: all.map((s, i) => ({ name: s.name, data: rebased[i] })),
@@ -86,7 +92,8 @@ export function summarizeRange(target: Series, benchmarks: Benchmark[], from: st
     returns,
     foreignFlow,
     foreignNet: bought,
-    proprietaryNet: proprietary.length ? proprietary.reduce((a, b) => a + b, 0) : null,
+    proprietaryFlow,
+    proprietaryNet: proprietaryFlow.at(-1)?.value ?? null,
     /** tỷ lệ phiên không khớp lệnh */
     idleShare: inRange.filter((bar) => bar.volume === 0).length / inRange.length,
     totalReturn: inRange.at(-1)!.close / inRange[0].close - 1,
@@ -102,17 +109,24 @@ export function returnSince(bars: Close[], since: string) {
   return base ? bars.at(-1)!.close / base.close - 1 : null;
 }
 
-export function trailingReturns(bars: Close[]) {
+export function trailingReturns(bars: Close[], market: Close[] = []) {
   const last = bars.at(-1)!.time;
+  // cắt thị trường tại phiên cuối của mã để hai bên cùng mốc kết thúc
+  const until = market.filter((bar) => bar.time <= last);
   const weekAgo = new Date(Date.parse(`${last}T00:00:00Z`) - 7 * 86_400_000).toISOString().slice(0, 10);
-  return [
-    { label: "1 tuần", value: returnSince(bars, weekAgo) },
-    { label: "1 tháng", value: returnSince(bars, getRangeStart(last, 1)) },
-    { label: "3 tháng", value: returnSince(bars, getRangeStart(last, 3)) },
+  const periods = [
+    ["1 tuần", weekAgo],
+    ["1 tháng", getRangeStart(last, 1)],
+    ["3 tháng", getRangeStart(last, 3)],
     // mốc đầu năm là phiên cuối của năm trước
-    { label: "Từ đầu năm", value: returnSince(bars, `${Number(last.slice(0, 4)) - 1}-12-31`) },
-    { label: "1 năm", value: returnSince(bars, getRangeStart(last, 12)) },
+    ["Từ đầu năm", `${Number(last.slice(0, 4)) - 1}-12-31`],
+    ["1 năm", getRangeStart(last, 12)],
   ];
+  return periods.map(([label, since]) => ({
+    label,
+    value: returnSince(bars, since),
+    market: returnSince(until, since),
+  }));
 }
 
 /** Beta và tương quan của lợi suất ngày so với thị trường, chỉ tính các ngày cả hai cùng có. */

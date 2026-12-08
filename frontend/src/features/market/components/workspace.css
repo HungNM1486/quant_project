@@ -159,6 +159,81 @@
   white-space: nowrap;
   font-weight: 500;
 }
+.figures h2 small {
+  float: right;
+  font-weight: 400;
+  color: var(--muted);
+}
+.figures h2 small::before {
+  display: inline-block;
+  width: 2px;
+  height: 10px;
+  margin-right: 4px;
+  content: "";
+  background: var(--vnindex);
+}
+/* subgrid để các thanh của mọi dòng bắt đầu và kết thúc thẳng nhau */
+.figures .return-bars {
+  gap: 0 8px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+.figures .return-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+.track {
+  position: relative;
+  height: 12px;
+}
+.track span {
+  position: absolute;
+}
+.track .fill {
+  top: 3px;
+  height: 6px;
+  background: currentcolor;
+  border-radius: 2px;
+}
+.track .zero {
+  width: 1px;
+  height: 100%;
+  background: var(--muted);
+}
+.track .market {
+  width: 2px;
+  height: 100%;
+  margin-left: -1px;
+  background: var(--vnindex);
+}
+.figures .return-bars dd:last-child {
+  text-align: right;
+}
+.figures .price-range {
+  flex-direction: column;
+  gap: 0;
+}
+.price-range .track::before {
+  position: absolute;
+  inset: 5px 0;
+  content: "";
+  background: var(--selected);
+}
+.price-range .dot {
+  top: 2px;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  background: var(--accent);
+  border-radius: 50%;
+}
+.price-range .ends {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+}
 /* cửa sổ thấp hơn mức này thì cuộn, không ép biểu đồ bẹp thêm */
 .cells {
   display: grid;

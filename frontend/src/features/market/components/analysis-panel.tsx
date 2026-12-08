@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import {
   formatDate,
   formatMoney,
@@ -11,7 +12,7 @@ import {
   priceDirection,
 } from "@/lib/format";
 import { betaAndCorrelation, type summarizeRange, trailingReturns } from "../stats";
-import type { Benchmark, Series } from "../types";
+import type { Benchmark, Point, Series } from "../types";
 import { RecentSessions } from "./recent-sessions";
 import { ReturnHistogram } from "./return-histogram";
 import { CHART_COLORS, TimeSeriesChart } from "./time-series-chart";
@@ -21,6 +22,7 @@ const RECENT_SESSIONS = 40;
 const IDLE_WARNING = 0.2;
 // biểu đồ nhận đơn vị tỷ để trục không phải chia các số hàng nghìn tỷ
 const formatBillionUnits = (value: number) => formatMoney(value * 1e9);
+const inBillions = (points: Point[]) => points.map((p) => ({ time: p.time, value: p.value / 1e9 }));
 
 const seriesColor = (name: string) =>
   name === "VNINDEX" ? CHART_COLORS.vnindex : name === "VN30" ? CHART_COLORS.vn30 : CHART_COLORS.stock;
@@ -36,6 +38,57 @@ const moneyFigure = (label: string, dong: number | null, hint?: string): Figure 
   dong === null
     ? { label, value: "—", hint }
     : { label, value: formatSignedMoney(dong), tone: priceDirection(dong), hint };
+
+/** Thanh lợi suất hai phía quanh mốc 0, vạch đứng là VNINDEX cùng kỳ. */
+function ReturnBars({ rows }: { rows: ReturnType<typeof trailingReturns> }) {
+  const all = rows.flatMap((r) => [r.value ?? 0, r.market ?? 0]);
+  const min = Math.min(0, ...all);
+  const span = Math.max(0, ...all) - min || 1;
+  const at = (ratio: number) => ((ratio - min) / span) * 100;
+
+  return (
+    <div className="return-bars">
+      {rows.map(({ label, value, market }) => {
+        const versus = `VNINDEX ${market === null ? "—" : formatPercent(market)}`;
+        return (
+          <div key={label} className="return-row" title={versus}>
+            <dt>{label}</dt>
+            <dd className="track" role="img" aria-label={versus}>
+              {value !== null && (
+                <span
+                  className={`fill ${priceDirection(value)}`}
+                  style={{ left: `${at(Math.min(0, value))}%`, width: `${(Math.abs(value) / span) * 100}%` }}
+                />
+              )}
+              <span className="zero" style={{ left: `${at(0)}%` }} />
+              {market !== null && <span className="market" style={{ left: `${at(market)}%` }} />}
+            </dd>
+            <dd className={value === null ? undefined : priceDirection(value)}>
+              {value === null ? "—" : formatPercent(value)}
+            </dd>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Giá hiện tại nằm ở đâu giữa giá thấp nhất và cao nhất của kỳ. */
+function PriceRange({ low, high, close }: { low: number; high: number; close: number }) {
+  const position = high > low ? ((close - low) / (high - low)) * 100 : 50;
+  return (
+    <div className="price-range" title="Thấp nhất, giá hiện tại và cao nhất trong kỳ">
+      <dt>Vùng giá, đang ở {formatPrice(close)}</dt>
+      <dd className="track" aria-hidden="true">
+        <span className="dot" style={{ left: `${position}%` }} />
+      </dd>
+      <dd className="ends">
+        <span>Thấp {formatPrice(low)}</span>
+        <span>Cao {formatPrice(high)}</span>
+      </dd>
+    </div>
+  );
+}
 
 type Props = {
   target: Series;
@@ -54,7 +107,7 @@ export function AnalysisPanel({ target, benchmarks, from, rangeLabel, summary }:
   const compared = summary.compared.map((s) => ({ ...s, color: seriesColor(s.name) }));
   const since = compared[0].data[0]?.time;
 
-  const groups: { title: string; figures: Figure[] }[] = [
+  const groups: { title: string; figures: Figure[]; extra?: ReactNode; legend?: string }[] = [
     {
       title: "Phiên gần nhất",
       figures: [
@@ -67,7 +120,12 @@ export function AnalysisPanel({ target, benchmarks, from, rangeLabel, summary }:
         { label: "GT khớp lệnh", value: formatMoney(last.turnover), hint: "Không gồm giao dịch thỏa thuận" },
       ],
     },
-    { title: "Hiệu suất", figures: trailingReturns(bars).map((r) => percentFigure(r.label, r.value)) },
+    {
+      title: "Hiệu suất",
+      legend: market && "VNINDEX",
+      figures: [],
+      extra: <ReturnBars rows={trailingReturns(bars, market?.bars)} />,
+    },
     {
       title: `Trong ${rangeLabel === "Tất cả" ? "toàn bộ" : rangeLabel}`,
       figures: [
@@ -80,10 +138,15 @@ export function AnalysisPanel({ target, benchmarks, from, rangeLabel, summary }:
               tone: priceDirection(summary.versusMarket),
               hint: "Lợi suất của mã trừ lợi suất của VNINDEX, tính bằng điểm phần trăm",
             },
-        { label: "Cao nhất", value: formatPrice(Math.max(...inRange.map((b) => b.high))) },
-        { label: "Thấp nhất", value: formatPrice(Math.min(...inRange.map((b) => b.low))) },
         { label: "KL khớp TB", value: formatVolume(inRange.reduce((s, b) => s + b.volume, 0) / inRange.length) },
       ],
+      extra: (
+        <PriceRange
+          low={Math.min(...inRange.map((b) => b.low))}
+          high={Math.max(...inRange.map((b) => b.high))}
+          close={last.close}
+        />
+      ),
     },
     {
       title: "Rủi ro",
@@ -138,13 +201,17 @@ export function AnalysisPanel({ target, benchmarks, from, rangeLabel, summary }:
       <div className="figures">
         {groups.map((group) => (
           <dl key={group.title} aria-label={group.title}>
-            <h2>{group.title}</h2>
+            <h2>
+              {group.title}
+              {group.legend && <small>{group.legend}</small>}
+            </h2>
             {group.figures.map((f) => (
               <div key={f.label} title={f.hint}>
                 <dt>{f.label}</dt>
                 <dd className={f.tone}>{f.value}</dd>
               </div>
             ))}
+            {group.extra}
           </dl>
         ))}
       </div>
@@ -169,13 +236,10 @@ export function AnalysisPanel({ target, benchmarks, from, rangeLabel, summary }:
         </div>
         <div className="cell">
           <TimeSeriesChart
-            label="Khối ngoại mua ròng lũy kế"
+            label="Mua ròng lũy kế"
             lines={[
-              {
-                name: symbol,
-                color: CHART_COLORS.stock,
-                data: summary.foreignFlow.map((p) => ({ time: p.time, value: p.value / 1e9 })),
-              },
+              { name: "Khối ngoại", color: CHART_COLORS.stock, data: inBillions(summary.foreignFlow) },
+              { name: "Tự doanh", color: CHART_COLORS.proprietary, data: inBillions(summary.proprietaryFlow) },
             ]}
             format={formatBillionUnits}
           />
