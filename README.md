@@ -22,8 +22,8 @@ uv run uvicorn app.main:app --reload
 
 # terminal 2
 cd frontend
-npm install
-npm run dev                 # http://localhost:3000
+pnpm install
+pnpm dev
 ```
 
 Đồng bộ nến một mã (lần đầu hoặc khi cần dữ liệu mới), bằng lệnh sau hoặc tại http://127.0.0.1:8000/docs:
